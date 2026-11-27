@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' media:; img-src 'self' media: data: blob:; media-src 'self' media: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' media:">
+  <title>OSD Splice</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="topbar"></div>
+  <div id="workspace">
+    <section class="panel" id="media"></section>
+    <div class="splitter-x" id="split-x"></div>
+    <section class="panel" id="preview"></section>
+    <div class="splitter-y" id="split-y"></div>
+    <section class="panel" id="explorer"></section>
+    <section class="panel" id="timeline"></section>
+  </div>
+  <div id="toasts"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
