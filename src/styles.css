@@ -317,6 +317,8 @@ pre.err { white-space: pre-wrap; font: 11px var(--font-mono); background: var(--
 
 /* ---------- flight suggestions ---------- */
 .clip.video.ghost { opacity: .38; border: 2px dashed rgba(255,122,69,.6); box-shadow: none; cursor: pointer; filter: saturate(.6); }
+.clip.video.ghost.loose { border-color: rgba(255,255,255,.35); opacity: .3; }
+.clip.video.ghost.loose:hover { border-color: var(--text-2); opacity: .6; }
 .clip.video.ghost:hover { opacity: .7; border-color: var(--accent); }
 .clip.video.ghost .cl-name { display: inline-flex; align-items: center; gap: 3px; }
 .clip.osd.ghost { opacity: .3; border: 1px dashed rgba(255,255,255,.4); cursor: default; pointer-events: none; }

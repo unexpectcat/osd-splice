@@ -431,9 +431,9 @@ function ghosts(sug, lay, vfrag, ofrag) {
     const l = lay[sug.afterIndex];
     vfrag.append(h('button', {
       class: 'ghost-chip after', style: { left: X(l.end) - 6 + 'px' },
-      title: sug.after.map((v) => v.name).join('\n'),
-      onclick: (e) => { e.stopPropagation(); acceptSuggestion(sug); },
-    }, icon('plus', 12), `${S(sug.after.length)} of this flight`));
+      title: sug.after.map((v) => v.name + (v.loose ? ' (next file, maybe another flight)' : '')).join('\n'),
+      onclick: (e) => { e.stopPropagation(); acceptSuggestion(sug, { count: sug.sure || sug.after.length }); },
+    }, icon('plus', 12), sug.sure ? `${S(sug.sure)} of this flight` + (sug.after.length > sug.sure ? ' + next file' : '') : 'Next file'));
     return;
   }
   let t = store.videoDuration();
@@ -441,9 +441,9 @@ function ghosts(sug, lay, vfrag, ofrag) {
   sug.after.forEach((v, k) => {
     const fake = { clip: { in: 0, out: v.duration }, start: t, end: t + v.duration, len: v.duration };
     const el = h('div', {
-      class: 'clip video ghost',
+      class: 'clip video ghost' + (v.loose ? ' loose' : ''),
       style: { left: X(t) + 'px', width: Math.max(4, v.duration * z()) + 'px', height: LANE.video - 8 + 'px' },
-      title: `${v.name} is the next part of this flight.\nClick to add ${k ? 'it and the parts before it' : 'it'}.`,
+      title: (v.loose ? `${v.name} is the next file in the folder. It may be a different flight (e.g. after a battery swap).` : `${v.name} is the next part of this flight.`) + `\nClick to add ${k ? 'it and the parts before it' : 'it'}.`,
       onpointerdown: (e) => e.stopPropagation(),
       onclick: () => acceptSuggestion(sug, { count: k + 1 }),
     }, filmstrip(fake, v), h('div', { class: 'clip-label' }, h('span', { class: 'cl-name' }, icon('plus', 11), v.name), h('span', { class: 'cl-dur' }, fmtDur(v.duration))));
@@ -455,8 +455,8 @@ function ghosts(sug, lay, vfrag, ofrag) {
   });
   const total = t - t0;
   vfrag.append(h('div', { class: 'ghost-bar', style: { left: X(t0) + 8 + 'px' } },
-    h('span', {}, `Rest of this flight · ${S(sug.after.length)} · ${fmtDur(total)}`),
-    h('button', { class: 'btn xs primary', onpointerdown: (e) => e.stopPropagation(), onclick: () => acceptSuggestion(sug) }, 'Add all'),
+    h('span', {}, sug.sure ? `Rest of this flight · ${S(sug.sure)}` + (sug.after.length > sug.sure ? ' + next file' : '') + ` · ${fmtDur(total)}` : `Next file · maybe another flight · ${fmtDur(total)}`),
+    h('button', { class: 'btn xs primary', onpointerdown: (e) => e.stopPropagation(), onclick: () => acceptSuggestion(sug, { count: sug.sure || sug.after.length }) }, sug.sure && sug.after.length > sug.sure ? 'Add flight' : 'Add'),
     h('button', { class: 'icon-btn sm', title: "Don't suggest these parts", onpointerdown: (e) => e.stopPropagation(), onclick: () => dismissSuggestion(sug) }, icon('x', 13))));
 }
 

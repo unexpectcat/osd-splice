@@ -142,8 +142,8 @@ export function addVideosToTimeline(ids, { replace = false, index = null, quiet 
       if (k !== 'suggestions') return;
       off();
       const sug = suggestions().find((x) => x.paths.has(path));
-      if (sug) {
-        const n = sug.after.length + sug.before.length;
+      if (sug && sug.total > 1) {
+        const n = sug.sure + sug.before.length;
         toast(`${vids[0].name} is part of a ${sug.total}-part flight. The other ${n} part${n > 1 ? 's are' : ' is'} shown faded on the timeline: click to add.`, { timeout: 7000 });
       }
     });
@@ -184,6 +184,8 @@ export function flights(videos) {
 // (…0079 → …0080, …0081) and offer the ones that continue the same flight as faded "ghost" clips.
 // A part continues the previous one when: the number is +1, the previous part is a full split
 // (≈5 min) and the new part started when the previous file was last written (± 2 min).
+// After the flight's last part, the next real recording (skipping 1-frame clips) is always offered
+// too, marked "loose" — just in case the rules above missed it (battery swap, odd file times…).
 const probeCache = new Map();   // path -> probe info (or null)
 const chainCache = new Map();   // path -> { before: [info], after: [info] }
 const scanning = new Set();
@@ -227,6 +229,15 @@ async function scanFlight(path) {
     if (!continuesFlight(cur, next)) break;
     after.push(next); cur = next;
   }
+  // the next file after the flight, even if it fails every rule above
+  let extra = null;
+  const lastPath = after.length ? after[after.length - 1].path : path;
+  for (let i = 1, misses = 0; i < 100 && misses < 20; i++) {
+    const v = await probeCached(siblingPath(lastPath, i));
+    if (!v) { misses++; continue; }
+    if (v.empty) continue;
+    extra = v; break;
+  }
   cur = self;
   for (let i = 1; i < 60; i++) {
     const sp = siblingPath(path, -i); if (!sp) break;
@@ -234,7 +245,7 @@ async function scanFlight(path) {
     if (!continuesFlight(prev, cur)) break;
     before.unshift(prev); cur = prev;
   }
-  return { before, after };
+  return { before, after, extra };
 }
 // Scan folders for timeline parts we haven't looked at yet; redraw when done.
 export function refreshSuggestions() {
@@ -260,17 +271,19 @@ export function suggestions() {
     if (!ch) continue;
     const self = probeCache.get(path) || store.project.videos.find((v) => v.path === path);
     const flight = [...ch.before, self, ...ch.after].filter(Boolean);
-    if (flight.length < 2 || seen.has(flight[0].path)) continue;
+    const extra = ch.extra && !used.has(ch.extra.path) && !dismissed.has(ch.extra.path) ? { ...ch.extra, loose: true } : null;
+    if ((flight.length < 2 && !extra) || seen.has(flight[0].path)) continue;
     seen.add(flight[0].path);
     const idx = flight.map((v, i) => (used.has(v.path) ? i : -1)).filter((i) => i >= 0);
     const first = Math.min(...idx), last = Math.max(...idx);
     const after = flight.slice(last + 1).filter((v) => !dismissed.has(v.path));
+    if (extra && !after.some((v) => v.path === extra.path)) after.push(extra);
     const before = flight.slice(0, first).filter((v) => !dismissed.has(v.path));
     if (!after.length && !before.length) continue;
     let afterIndex = -1;
     usedPaths.forEach((q, i) => { if (q === flight[last].path) afterIndex = i; });
     const beforeIndex = usedPaths.indexOf(flight[first].path);
-    out.push({ key: flight[0].path, after, before, afterIndex, beforeIndex, atEnd: afterIndex === tl.length - 1, total: flight.length,
+    out.push({ key: flight[0].path, after, before, sure: after.filter((v) => !v.loose).length, afterIndex, beforeIndex, atEnd: afterIndex === tl.length - 1, total: flight.length,
       paths: new Set(flight.map((v) => v.path)) });
   }
   return out;
