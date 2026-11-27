@@ -156,6 +156,28 @@ function doUndo() { const l = store.undoStep(); if (l) { toast('Undo' + (typeof 
 function doRedo() { const l = store.redoStep(); if (l) { toast('Redo' + (typeof l === 'string' ? ': ' + l : ''), { timeout: 1200 }); player.seek(store.ui.playhead); } }
 
 // ---------- shortcuts ----------
+// Frame stepping runs first (capture phase) so dropdowns, sliders and buttons can't swallow the arrows.
+//   ← / →        one frame (Shift: one second)
+//   , / .        one frame
+// While typing in the Characters tool the keys go to the OSD instead (Esc gives them back).
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const isArrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+  const isComma = e.key === ',' || e.key === '.' || e.key === '<' || e.key === '>';
+  if (!isArrow && !isComma) return;
+  const t = e.target;
+  const tag = (t.tagName || '').toLowerCase();
+  const textField = (tag === 'input' && !['range', 'checkbox', 'radio', 'color', 'button'].includes(t.type)) || tag === 'textarea' || t.isContentEditable;
+  if (textField) return;
+  if (previewTyping()) return; // typing on the OSD in the Characters tool
+  if (tag === 'select' && isArrow) t.blur();
+  e.preventDefault();
+  e.stopPropagation();
+  const back = e.key === 'ArrowLeft' || e.key === ',' || e.key === '<';
+  const n = e.shiftKey ? store.output().fps : 1;
+  player.step(back ? -n : n);
+}, true);
+
 document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = tag === 'input' && !['range', 'checkbox', 'radio', 'color'].includes(e.target.type) || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
@@ -173,8 +195,6 @@ document.addEventListener('keydown', (e) => {
   if (mod) return;
   switch (e.key) {
     case ' ': e.preventDefault(); player.toggle(); break;
-    case 'ArrowLeft': e.preventDefault(); player.step(e.shiftKey ? -store.output().fps : -1); break;
-    case 'ArrowRight': e.preventDefault(); player.step(e.shiftKey ? store.output().fps : 1); break;
     case 'Home': player.seek(0); break;
     case 'End': player.seek(store.duration()); break;
     case 'Delete': case 'Backspace':

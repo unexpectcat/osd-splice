@@ -27,7 +27,7 @@ Build: `npm run dist:linux` (AppImage) or `npm run dist:win` (portable .exe).
 | Key | Action |
 | --- | --- |
 | Space | Play / pause |
-| ← / → (Shift = 1 s) | Step frame |
+| ← / → or , / . (Shift = 1 s) | Step one frame back / forward |
 | J / L | −10 s / +10 s |
 | S | Split clip at playhead |
 | Delete | Delete selected clips / item |
@@ -36,6 +36,7 @@ Build: `npm run dist:linux` (AppImage) or `npm run dist:win` (portable .exe).
 | Ctrl+E | Export video |
 | Ctrl+S / O / N | Save / open / new project |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
+| [ / ] | Mark liftoff / landing (flight timer) |
 | Ctrl + wheel | Zoom timeline |
 
 Fonts in `fonts/` come from the ArduPilot, Betaflight and INAV projects (GPL-3.0).

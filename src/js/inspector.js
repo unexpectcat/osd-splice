@@ -267,7 +267,7 @@ function charsTab() {
   const scope = (v, label, sub) => h('label', { class: 'radio' }, h('input', { type: 'radio', name: 'scope', checked: store.ui.charScope === v, onchange: () => { store.ui.charScope = v; } }), h('span', {}, h('b', {}, label), h('small', {}, sub)));
   const node = h('div', {},
     section('Edit characters',
-      h('p', { class: 'hint' }, 'Pick the ', h('b', {}, 'Characters'), ' tool. Click a place on the OSD and type, or ', h('b', {}, 'drag a box'), ' over characters and press Delete to erase them all. Arrow keys move the cursor.'),
+      h('p', { class: 'hint' }, 'Pick the ', h('b', {}, 'Characters'), ' tool. Click a place on the OSD and type, or ', h('b', {}, 'drag a box'), ' over characters and press Delete to erase them all. While typing, arrow keys move the cursor; press ', h('b', {}, 'Esc'), ' to use them for frame stepping again.'),
       h('div', { class: 'sub' }, 'Where should edits apply?'),
       scope('video', 'Whole video', 'every part on the timeline — use this to remove GPS, speed…'),
       scope('clip', 'This clip only', 'every frame of the current part'),
